@@ -1,0 +1,19 @@
+name: Deploy dashboard to Netlify
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/netlify.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          test -n "$NETLIFY_BUILD_HOOK" || exit 1
+          curl --fail --silent --show-error --output /dev/null --request POST "$NETLIFY_BUILD_HOOK"
